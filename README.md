@@ -12,6 +12,10 @@ bash ~/ai-chrome/setup.sh
 
 The setup installs `chrome-devtools-mcp`, copies its skills into OpenCode, and registers the `chrome-devtools` MCP server in OpenCode and Codex.
 
+`~/dotfiles/new.bash --gui` keeps `~/ai-chrome` on `main` at the origin tip. It requires a clean working tree and the expected `yisonPylkita/ai-chrome` origin, refuses local commits, other branches or divergent history, and stops setup for manual resolution instead of modifying local state.
+
+Validation is limited to lightweight GitHub Actions checks for ShellCheck and shell/Node syntax. There is no committed test suite.
+
 ## Commands
 
 ```sh
