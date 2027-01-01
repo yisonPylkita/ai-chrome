@@ -13,12 +13,14 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
-      - name: Install shellcheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Install shellcheck and zsh
+        run: sudo apt-get update && sudo apt-get install -y shellcheck zsh
       - name: Check shell scripts
         run: shellcheck -x setup.sh bin/ai-window
       - name: Check shell syntax
         run: bash -n setup.sh && sh -n bin/ai-window
+      - name: Check Zsh completions
+        run: zsh -n completions/_ai-chrome completions/_ai-window
       - name: Check Node syntax
         run: |
           node --check bin/ai-chrome

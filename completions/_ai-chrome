@@ -1,0 +1,51 @@
+#compdef ai-chrome
+
+_ai-chrome() {
+  local -a commands
+  commands=(
+    'ensure:Start or reuse Chrome in the background'
+    'status:Inspect the current profile without starting Chrome'
+    'stop:Stop Chrome for this profile, including all its sessions'
+    'mcp:Run the installed DevTools MCP server over stdio'
+    'cli:Run a DevTools CLI command against this profile'
+    'session:Manage task tabs through ai-window'
+    'prune:Remove stale profiles and session caches'
+    'help:Show usage'
+  )
+  _arguments -C \
+    '(-h --help)'{-h,--help}'[Show usage]' \
+    '1:command:->command' \
+    '*::argument:->arguments'
+  case $state in
+    command)
+      _describe -t commands 'ai-chrome command' commands
+      ;;
+    arguments)
+      case $words[1] in
+        prune)
+          _arguments \
+            '--dry-run[Report what would be removed]' \
+            '--older-than[Remove profiles idle longer than DAYS days]:days:' \
+            '(-h --help)'{-h,--help}'[Show usage]'
+          ;;
+        session)
+          _ai-chrome-session-options
+          ;;
+        cli)
+          _arguments '*:DevTools CLI argument:'
+          ;;
+      esac
+      ;;
+  esac
+}
+
+_ai-chrome-session-options() {
+  _arguments \
+    '--session[Session name to manage]:session name:' \
+    '--name[Session name to manage]:session name:' \
+    '(--close --status)--open[Open a task tab in the session]:url:' \
+    '(--open --status)--close[Close the session marker and opened tabs]' \
+    '(--open --close)--status[Show session status]'
+}
+
+_ai-chrome "$@"

@@ -1,0 +1,12 @@
+#compdef ai-window
+
+_ai-window() {
+  _arguments \
+    '--session[Session name to manage]:session name:' \
+    '--name[Session name to manage]:session name:' \
+    '(--close --status)--open[Open a task tab in the session]:url:' \
+    '(--open --status)--close[Close the session marker and opened tabs]' \
+    '(--open --close)--status[Show session status]'
+}
+
+_ai-window "$@"

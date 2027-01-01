@@ -27,6 +27,10 @@ mkdir -p "$HOME/.local/bin"
 ln -sfn "$ai_chrome" "$HOME/.local/bin/ai-chrome"
 ln -sfn "$repo_dir/bin/ai-window" "$HOME/.local/bin/ai-window"
 
+mkdir -p "$HOME/.zfunc"
+ln -sfn "$repo_dir/completions/_ai-chrome" "$HOME/.zfunc/_ai-chrome"
+ln -sfn "$repo_dir/completions/_ai-window" "$HOME/.zfunc/_ai-window"
+
 mise_data_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
 export PATH="$mise_data_dir/shims:$PATH"
 
