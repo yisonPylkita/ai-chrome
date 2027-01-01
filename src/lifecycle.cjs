@@ -176,8 +176,8 @@ async function startReaper(context, port) {
   });
 }
 
-async function cleanupProfile(context) {
-  const { hasOwnedSessions, pruneSessionCache } = require("./sessions.cjs");
+async function cleanupProfile(context, { closeOwnedSessions = false } = {}) {
+  const { closeOwnedSessionTabs, hasOwnedSessions, pruneSessionCache } = require("./sessions.cjs");
   const { closeInfrastructureTarget, fetchPageIds, fetchVersion, stopChrome } = require("./browser.cjs");
   const version = await fetchVersion(context, 500);
   if (!version) {
@@ -192,7 +192,22 @@ async function cleanupProfile(context) {
     return { cleaned: false, stopped: false, reason: "could not inspect browser pages" };
   }
   pruneSessionCache(context, pages);
-  if (hasOwnedSessions(context, pages)) return { cleaned: true, stopped: false, reason: "task tabs remain" };
+  if (hasOwnedSessions(context, pages)) {
+    if (!closeOwnedSessions) return { cleaned: true, stopped: false, reason: "task tabs remain" };
+    try {
+      await closeOwnedSessionTabs(context, pages);
+    } catch {
+      return { cleaned: false, stopped: false, reason: "could not close task tabs" };
+    }
+    try {
+      pages = await fetchPageIds(version.port);
+    } catch {
+      return { cleaned: false, stopped: false, reason: "could not inspect browser pages" };
+    }
+    if (hasOwnedSessions(context, pages)) {
+      return { cleaned: true, stopped: false, reason: "task tabs remain" };
+    }
+  }
   try {
     await closeInfrastructureTarget(context, version.port);
   } catch {
@@ -246,7 +261,7 @@ async function reapProfile(context, port) {
     }
     if (!shouldCleanup) return { cleaned: false };
     if (version.port !== port) return { cleaned: true, port_changed: true };
-    return cleanupProfile(context);
+    return cleanupProfile(context, { closeOwnedSessions: true });
   });
 }
 

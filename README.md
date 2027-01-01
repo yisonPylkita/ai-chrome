@@ -33,6 +33,6 @@ Validation is limited to lightweight GitHub Actions checks for ShellCheck and sh
 
 Each Git checkout gets its own Chrome profile under `~/.local/share/ai-chrome/profiles/`. Logins persist in that profile. Set `AI_CHROME_PROFILE_SCOPE=repository` to share one profile across linked worktrees, or set `AI_CHROME_PROFILE_KEY` to choose a named profile. Set `AI_CHROME_BIN` if Chrome is not in a standard location.
 
-Stale task sessions whose tabs no longer exist are pruned during browser lifecycle operations. Profiles for missing workspaces and profiles idle longer than `AI_CHROME_PRUNE_DAYS` (default `30`) are pruned automatically at most once per day when `ensure`, `mcp`, `cli`, or `session` runs. `prune --older-than DAYS` overrides the age threshold for the current run, and `prune --dry-run` reports what would be removed.
+Stale task sessions whose tabs no longer exist are pruned during browser lifecycle operations. Task tabs left by sessions with no live owner are closed by the reaper after the idle timeout. Profiles for missing workspaces and profiles idle longer than `AI_CHROME_PRUNE_DAYS` (default `30`) are pruned automatically at most once per day when `ensure`, `mcp`, `cli`, or `session` runs. `prune --older-than DAYS` overrides the age threshold for the current run, and `prune --dry-run` reports what would be removed.
 
 See [BROWSER.md](BROWSER.md) for the agent operating rules.

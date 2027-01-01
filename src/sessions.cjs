@@ -274,6 +274,35 @@ function pruneSessionCache(context, livePageIds) {
   return removed;
 }
 
+async function closeOwnedSessionTabs(context, pages) {
+  const live = new Set(pages.map((page) => page.id));
+  let entries;
+  try {
+    entries = fs.readdirSync(context.cacheDir, { withFileTypes: true });
+  } catch {
+    return 0;
+  }
+  const targetIds = new Set();
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+    const data = readSession(path.join(context.cacheDir, entry.name));
+    if (typeof data?.session !== "string" || data.profile_key !== context.key) continue;
+    if (typeof data.target_id === "string" && live.has(data.target_id)) targetIds.add(data.target_id);
+    for (const targetId of data.opened_targets || []) {
+      if (live.has(targetId)) targetIds.add(targetId);
+    }
+  }
+  if (targetIds.size > 0) {
+    await withCdp(context, async (send) => {
+      for (const targetId of targetIds) {
+        await send("Target.closeTarget", { targetId });
+      }
+    });
+  }
+  pruneSessionCache(context, null);
+  return targetIds.size;
+}
+
 async function runSession(context, argv) {
   const args = parseSessionArgs(argv);
   const session = sessionName(args);
@@ -293,4 +322,4 @@ async function runSession(context, argv) {
   }
 }
 
-module.exports = { hasOwnedSessions, pruneSessionCache, runSession };
+module.exports = { closeOwnedSessionTabs, hasOwnedSessions, pruneSessionCache, runSession };

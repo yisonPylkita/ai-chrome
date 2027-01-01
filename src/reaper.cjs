@@ -9,7 +9,7 @@ async function main() {
   try {
     while (true) {
       const result = await reapProfile(context, port);
-      if (result.cleaned) return;
+      if (result.cleaned && result.reason !== "task tabs remain") return;
       await sleep(5000);
     }
   } finally {
