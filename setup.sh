@@ -23,6 +23,10 @@ if [[ ! -x "$ai_chrome" ]]; then
 	exit 1
 fi
 
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$ai_chrome" "$HOME/.local/bin/ai-chrome"
+ln -sfn "$repo_dir/bin/ai-window" "$HOME/.local/bin/ai-window"
+
 mise_data_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
 export PATH="$mise_data_dir/shims:$PATH"
 

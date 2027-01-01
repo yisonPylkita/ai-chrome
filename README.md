@@ -10,7 +10,7 @@ Requires Mise, OpenCode, and Google Chrome. `npm:chrome-devtools-mcp` is install
 bash ~/ai-chrome/setup.sh
 ```
 
-The setup uses the Mise-managed `chrome-devtools-mcp`, copies its skills into OpenCode, and registers the `chrome-devtools` MCP server in OpenCode and Codex.
+The setup uses the Mise-managed `chrome-devtools-mcp`, copies its skills into OpenCode, registers the `chrome-devtools` MCP server in OpenCode and Codex, and links `ai-chrome` and `ai-window` into `~/.local/bin`.
 
 `~/dotfiles/new.bash --gui` keeps `~/ai-chrome` on `main` at the origin tip. It requires a clean working tree and the expected `yisonPylkita/ai-chrome` origin, refuses local commits, other branches or divergent history, and stops setup for manual resolution instead of modifying local state.
 
