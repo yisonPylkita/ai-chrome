@@ -32,4 +32,4 @@ Run scripted checks through `~/ai-chrome/bin/ai-chrome cli <command...>`. Do not
 
 ## Cleanup
 
-Close your session tabs with `ai-window --close`. The wrapper stops Chrome when the final session exits and no task-owned or unowned tabs remain. Use `~/ai-chrome/bin/ai-chrome stop` only when intentionally ending every session using that profile.
+Close your session tabs with `ai-window --close`. The wrapper stops Chrome when the final session exits and no task-owned or unowned tabs remain. Use `~/ai-chrome/bin/ai-chrome stop` only when intentionally ending every session using that profile. Stale session caches and profiles for missing workspaces or idle beyond `AI_CHROME_PRUNE_DAYS` (default 30) are cleaned automatically; run `~/ai-chrome/bin/ai-chrome prune --dry-run` to preview removals.

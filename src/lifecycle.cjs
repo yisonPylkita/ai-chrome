@@ -68,6 +68,12 @@ function hasRecentMcpOwner(state, now) {
   );
 }
 
+function hasLiveOwners(context) {
+  const state = readState(context);
+  pruneOwners(state);
+  return state.owners.length > 0;
+}
+
 async function updateState(context, update) {
   return withLock(lockPath(context), async () => {
     const state = readState(context);
@@ -171,10 +177,11 @@ async function startReaper(context, port) {
 }
 
 async function cleanupProfile(context) {
-  const { hasOwnedSessions } = require("./sessions.cjs");
+  const { hasOwnedSessions, pruneSessionCache } = require("./sessions.cjs");
   const { closeInfrastructureTarget, fetchPageIds, fetchVersion, stopChrome } = require("./browser.cjs");
   const version = await fetchVersion(context, 500);
   if (!version) {
+    pruneSessionCache(context, null);
     const stopped = stopCliDaemon(context);
     return { cleaned: stopped, stopped: false };
   }
@@ -184,6 +191,7 @@ async function cleanupProfile(context) {
   } catch {
     return { cleaned: false, stopped: false, reason: "could not inspect browser pages" };
   }
+  pruneSessionCache(context, pages);
   if (hasOwnedSessions(context, pages)) return { cleaned: true, stopped: false, reason: "task tabs remain" };
   try {
     await closeInfrastructureTarget(context, version.port);
@@ -205,7 +213,11 @@ async function cleanupProfile(context) {
 async function stopProfile(context) {
   stopCliDaemon(context);
   const { stopChrome } = require("./browser.cjs");
-  return stopChrome(context);
+  const result = await stopChrome(context);
+  if (result.stopped || result.reason === "not running") {
+    require("./sessions.cjs").pruneSessionCache(context, null);
+  }
+  return result;
 }
 
 async function reapProfile(context, port) {
@@ -243,6 +255,7 @@ function isProcessAlive(pid, start) {
 }
 
 module.exports = {
+  hasLiveOwners,
   idleTimeoutMs,
   isProcessAlive,
   registerOwner,

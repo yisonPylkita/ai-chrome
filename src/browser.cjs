@@ -289,6 +289,10 @@ async function ensureAll(context) {
     const result = await withLock(context.lockPath, async () => {
       const chrome = await ensureChrome(context);
       const window = await ensureWindow(context, chrome.version);
+      require("./sessions.cjs").pruneSessionCache(
+        context,
+        window.pages.map((page) => page.id)
+      );
       const windowPath = context.windowPath || path.join(context.stateDir, "window.json");
       if (window.targetId) {
         fs.mkdirSync(context.stateDir, { recursive: true, mode: 0o700 });

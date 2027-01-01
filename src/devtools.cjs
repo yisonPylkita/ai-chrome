@@ -24,7 +24,7 @@ function devToolsBinary(name) {
       return binary;
     } catch {}
   }
-  throw new Error("Install chrome-devtools-mcp and chrome-devtools together with setup.sh");
+  throw new Error("chrome-devtools-mcp and chrome-devtools must be installed together; run bash ~/dotfiles/new.bash --gui");
 }
 
 async function startLazyProxy(ensure, { onConnections, onActivity } = {}) {

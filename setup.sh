@@ -15,7 +15,7 @@ require_command() {
 	fi
 }
 
-require_command npm
+require_command mise
 require_command opencode
 
 if [[ ! -x "$ai_chrome" ]]; then
@@ -23,31 +23,25 @@ if [[ ! -x "$ai_chrome" ]]; then
 	exit 1
 fi
 
-mcp_version="${AI_CHROME_MCP_VERSION:-latest}"
-package_root="$(npm root -g)"
-package_dir="$package_root/chrome-devtools-mcp"
-devtools_installed() {
-	local server
-	server="$(command -v chrome-devtools-mcp)" || return 1
-	[[ -x "${server%/*}/chrome-devtools" && -d "$package_dir/skills" ]]
-}
+mise_data_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
+export PATH="$mise_data_dir/shims:$PATH"
 
-if ! devtools_installed; then
-	printf 'Installing chrome-devtools-mcp@%s...\n' "$mcp_version"
-	if ! npm install --global "chrome-devtools-mcp@$mcp_version"; then
-		printf 'Error: failed to install chrome-devtools-mcp@%s.\n' "$mcp_version" >&2
-		exit 1
-	fi
-	package_root="$(npm root -g)"
-	package_dir="$package_root/chrome-devtools-mcp"
-fi
-
-if [[ ! -d "$package_dir/skills" ]]; then
-	printf 'Error: chrome-devtools-mcp skills directory is missing: %s\n' "$package_dir/skills" >&2
+if ! command -v chrome-devtools-mcp >/dev/null 2>&1 || ! command -v chrome-devtools >/dev/null 2>&1; then
+	printf 'Error: Mise-managed chrome-devtools-mcp is not installed. Run bash ~/dotfiles/new.bash --gui first.\n' >&2
 	exit 1
 fi
-if ! devtools_installed; then
+server="$(command -v chrome-devtools-mcp)"
+if [[ ! -x "${server%/*}/chrome-devtools" ]]; then
 	printf 'Error: expected both chrome-devtools-mcp and chrome-devtools in the same bin directory.\n' >&2
+	exit 1
+fi
+if ! install_dir="$(mise where npm:chrome-devtools-mcp 2>/dev/null)"; then
+	printf 'Error: chrome-devtools-mcp is not installed by Mise.\n' >&2
+	exit 1
+fi
+package_dir="$install_dir/node_modules/chrome-devtools-mcp"
+if [[ ! -d "$package_dir/skills" ]]; then
+	printf 'Error: chrome-devtools-mcp skills directory is missing: %s\n' "$package_dir/skills" >&2
 	exit 1
 fi
 

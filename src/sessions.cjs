@@ -248,6 +248,32 @@ function hasOwnedSessions(context, pageIds) {
   return false;
 }
 
+function pruneSessionCache(context, livePageIds) {
+  let entries;
+  try {
+    entries = fs.readdirSync(context.cacheDir, { withFileTypes: true });
+  } catch {
+    return 0;
+  }
+  const live = livePageIds ? new Set(livePageIds) : null;
+  let removed = 0;
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+    const file = path.join(context.cacheDir, entry.name);
+    const data = readSession(file);
+    if (typeof data?.session !== "string" || data.profile_key !== context.key) continue;
+    if (live) {
+      const targets = new Set();
+      if (typeof data.target_id === "string") targets.add(data.target_id);
+      for (const targetId of data.opened_targets || []) targets.add(targetId);
+      if ([...targets].some((targetId) => live.has(targetId))) continue;
+    }
+    fs.rmSync(file, { force: true });
+    removed += 1;
+  }
+  return removed;
+}
+
 async function runSession(context, argv) {
   const args = parseSessionArgs(argv);
   const session = sessionName(args);
@@ -267,4 +293,4 @@ async function runSession(context, argv) {
   }
 }
 
-module.exports = { hasOwnedSessions, runSession };
+module.exports = { hasOwnedSessions, pruneSessionCache, runSession };

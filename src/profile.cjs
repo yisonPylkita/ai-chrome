@@ -95,6 +95,25 @@ function profileRoot(workspace) {
   return path.basename(commonDir) === ".git" ? path.dirname(commonDir) : commonDir;
 }
 
+function contextForProfile(key, workspace) {
+  const userDataDir = path.join(profilesDataRoot, key, "profile");
+  const stateDir = path.join(profilesStateRoot, key);
+  const cacheDir = path.join(cacheRoot, key);
+  return {
+    key,
+    workspace,
+    userDataDir,
+    stateDir,
+    cacheDir,
+    lifecycleEnabled: true,
+    activePortPath: path.join(userDataDir, "DevToolsActivePort"),
+    logPath: path.join(stateDir, "chrome.log"),
+    lockPath: path.join(stateDir, "launch.lock"),
+    windowPath: path.join(stateDir, "window.json"),
+    metaPath: path.join(profilesDataRoot, key, "meta.json"),
+  };
+}
+
 function resolveContext() {
   const cwd = normalizePath(process.env.AI_CHROME_WORKSPACE || process.cwd());
   const workspace = findWorkspaceRoot(cwd);
@@ -114,23 +133,12 @@ function resolveContext() {
   } else {
     key = slugFor(profileRoot(workspace));
   }
-  const userDataDir =
-    profileOverride || path.join(profilesDataRoot, key, "profile");
-  const stateDir = path.join(profilesStateRoot, key);
-  const cacheDir = path.join(cacheRoot, key);
-  return {
-    key,
-    workspace,
-    userDataDir,
-    stateDir,
-    cacheDir,
-    lifecycleEnabled: true,
-    activePortPath: path.join(userDataDir, "DevToolsActivePort"),
-    logPath: path.join(stateDir, "chrome.log"),
-    lockPath: path.join(stateDir, "launch.lock"),
-    windowPath: path.join(stateDir, "window.json"),
-    metaPath: path.join(profilesDataRoot, key, "meta.json"),
-  };
+  const context = contextForProfile(key, workspace);
+  if (profileOverride) {
+    context.userDataDir = profileOverride;
+    context.activePortPath = path.join(profileOverride, "DevToolsActivePort");
+  }
+  return context;
 }
 
 function writeContextMeta(context) {
@@ -157,4 +165,8 @@ function writeContextMeta(context) {
   } catch {}
 }
 
-module.exports = { resolveContext, writeContextMeta };
+function profileRoots() {
+  return { dataHome, stateHome, cacheHome, profilesDataRoot, profilesStateRoot, cacheRoot };
+}
+
+module.exports = { contextForProfile, profileRoots, resolveContext, writeContextMeta };
